@@ -51,17 +51,20 @@ SHORT_ANSWER_TO_TEXT_PROMPT = """
     Whole answer should be given in polish language
 
 
-    The answer has to be in HTML format:
-    <strong><element_name></strong>
-    <p>Wartość: <min_value> PLN - <max_value> PLN
-    <p><element_description></p>
+    The answer has to be in JSON format:
+    {
+        element_name: <element_name>,
+        min: <min_value>, 
+        max: <max_value>,
+        description: <element_description>
+    }
 
 
     where: 
     <element_name> - Element description
     <element_description> - Element description
-    <min_value> - Min value 
-    <max_value> - Max value
+    <min_value> - Min value in PLN
+    <max_value> - Max value in PLN
 """
 
 

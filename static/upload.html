@@ -48,7 +48,6 @@
     const MAX_FILES = 10;
     const MAX_SIZE  = 10 * 1024 * 1024; // 10 MB
 
-    /** aktualny zestaw wybranych plików (możliwość usuwania przed wysłaniem) */
     let files = [];
 
     function renderGrid() {
@@ -65,7 +64,6 @@
           </div>
         `;
         grid.appendChild(card);
-        // zwolnij URL po załadowaniu miniatury
         card.querySelector('img').addEventListener('load', () => URL.revokeObjectURL(url));
       });
 

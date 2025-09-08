@@ -1,14 +1,32 @@
 from typing import List
 import base64
-from internal.open_ai import valuate_item, OPEN_AI_CLIENT, SHORT_ANSWER_TO_JSON_PROMPT, SHORT_ANSWER_TO_TEXT_PROMPT
+import json
+import re
+from helpers.open_ai import valuate_item, OPEN_AI_CLIENT, SHORT_ANSWER_TO_JSON_PROMPT, SHORT_ANSWER_TO_TEXT_PROMPT
 
 from fastapi import FastAPI, UploadFile, File, HTTPException
 from fastapi.responses import JSONResponse, FileResponse
 from fastapi.staticfiles import StaticFiles
 
+from contextlib import asynccontextmanager
+
 from openai import OpenAI
 
-app = FastAPI()
+from config import settings
+from helpers.db import init_db, session
+
+from helpers.models import Estimation
+
+
+@asynccontextmanager
+async def lifespan(app:FastAPI):
+    await init_db()
+    yield
+
+
+app = FastAPI(
+    lifespan=lifespan
+)
 
 PROMPT_TO_AI = SHORT_ANSWER_TO_TEXT_PROMPT
 
@@ -49,11 +67,27 @@ async def upload_images(files: List[UploadFile] = File(...)):
     )
 
     result_text = chat.choices[0].message.content
+    cleaned = re.sub(r"^```json\s*|```$", "", result_text.strip(), flags=re.MULTILINE).strip()
+
+    
+
+    j = json.loads(cleaned)
+    
+    print("result_text", j)
+
+    estimation = Estimation(
+        name = j['element_name'],
+        description = j['description'],
+        min_value = j['min'],
+        max_value = j['max']
+    )
+    
+    # TODO Insert estimation
 
     return JSONResponse(
         content={
             # "model": "gpt-4o-mini",
-            "response": result_text.removeprefix("```html").removesuffix("```").strip()
+            "response": cleaned
         }
     )
 

@@ -37,7 +37,7 @@
 <body>
   <div class="wrap">
     <h1>Wyceń przedmiot</h1>
-
+    <p>v0.0.1 - 08.09.2025</p>
     <form id="form" action="/upload-images" method="post" enctype="multipart/form-data" novalidate>
       <div id="drop" class="drop" aria-label="Przeciągnij i upuść zdjęcia tutaj">
         <div role="group" aria-label="Dodawanie zdjęć">
@@ -178,7 +178,18 @@
       try {
         const res = await fetch(form.action, { method: 'POST', body: fd });
         const json = await res.json().catch(() => ({}));
-        out.innerHTML = json?.response ?? '<em>Brak treści w odpowiedzi.</em>';
+
+        console.log(typeof json.response);
+        console.log(json.response);
+
+        const j = JSON.parse(json.response);
+
+        out.innerHTML = `
+        <h2>${j.element_name}</h2>
+          <p><strong> MIN: </strong> ${j.min} PLN <strong> max: </strong> ${j.max} PLN</p>
+          <p>${j.description}</p>
+        `;
+        // out.innerHTML = json?.response ?? '<em>Brak treści w odpowiedzi.</em>';
         status.textContent = res.ok ? 'Gotowe ✅' : 'Błąd ❌';
       } catch (err) {
         console.error(err);
